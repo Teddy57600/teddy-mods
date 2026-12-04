@@ -261,7 +261,7 @@ Les trois mêmes mods ont aussi un réglage `style` :
 
 En style `anneaux` :
 
-- **usage-limits** montre un anneau pour la session (5 h, cyan) et un pour la semaine (7 j, violet), avec leur heure de remise à zéro ;
+- **usage-limits** montre un anneau pour la session (5 h, cyan) et un pour la semaine (7 j, violet), avec leur heure de remise à zéro, et pour la semaine le nombre de jours restants (« (4 j) », « (auj.) » le jour même) ;
 - **context-weather** montre la part occupée et la part encore libre de la fenêtre de contexte, en jetons ;
 - **usage-forecast** montre l'utilisé et le prévu au reset, puis les quatre valeurs et le verdict.
 

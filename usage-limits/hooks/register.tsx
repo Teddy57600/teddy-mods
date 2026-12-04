@@ -60,6 +60,18 @@ const resetTime = (resetsAt: string | undefined, withDay: boolean): string => {
   return withDay ? `${DAYS[d.getDay()]} ${two(d.getDate())}/${two(d.getMonth() + 1)} ${time}` : time
 }
 
+// Jours de calendrier jusqu'à la réinitialisation : « (6 j) », « (1 j) » la veille,
+// « (auj.) » le jour même. Compté de minuit à minuit, il ne change qu'à minuit.
+const daysLeft = (resetsAt: string | undefined, now: number): string => {
+  if (resetsAt === undefined) return ''
+  const d = new Date(resetsAt)
+  if (Number.isNaN(d.getTime())) return ''
+  const midnight = (t: Date): number => new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime()
+  // Arrondi : un changement d'heure donne des journées de 23 ou 25 h.
+  const days = Math.round((midnight(d) - midnight(new Date(now))) / 86_400_000)
+  return days <= 0 ? '(auj.)' : `(${days} j)`
+}
+
 const resetLabel = (resetsAt: string | undefined, withDay: boolean): string => {
   const time = resetTime(resetsAt, withDay)
   return time && `↻ ${time}`
@@ -169,7 +181,7 @@ const dotOf = (percent: number | undefined): string => {
 
 // Style « anneaux », en bande compacte de la hauteur du style classique : un anneau par
 // fenêtre (cyan pour 5 h, violet pour 7 j, rouge à 100 %).
-const cardAnneaux = (session: Window, week: Window, stale: boolean, theme: Theme): string => {
+const cardAnneaux = (session: Window, week: Window, stale: boolean, theme: Theme, now: number): string => {
   const W = 1100
   const H = A.BAND_H
   const cy = H / 2
@@ -179,8 +191,10 @@ const cardAnneaux = (session: Window, week: Window, stale: boolean, theme: Theme
   const lit = peak === undefined ? 0 : Math.max(peak >= 100 ? 0 : 1, Math.ceil(((100 - Math.min(100, peak)) / 100) * 4))
   const block = (cx: number, w: Window, title: string, sub: string, hue: string): string => {
     const p = w.limit?.percentUsed
-    // « jeu. 12/11 05h00 » devient « jeu. 12/11 · 05h00 ».
-    const reset = resetTime(w.limit?.resetsAt, w.withDay).replace(/ (\d\dh\d\d)$/, ' · $1')
+    // « jeu. 12/11 05h00 » devient « jeu. 12/11 · 05h00 (6 j) ». La fenêtre de 5 h
+    // se réinitialise toujours le jour même ou le lendemain : pas de compte de jours.
+    const time = resetTime(w.limit?.resetsAt, w.withDay).replace(/ (\d\dh\d\d)$/, ' · $1')
+    const reset = time && w.withDay ? `${time} ${daysLeft(w.limit?.resetsAt, now)}` : time
     return A.bandRing(cx, cy, p, p === undefined ? '—' : `${pct(p)}%`, p !== undefined && p >= 100 ? A.HUE.red : hue) +
       A.bandInfo(cx + 32, cy, title, sub, reset || '—')
   }
@@ -241,10 +255,13 @@ export const register: Register = (on, options) => {
     // `Svg` mais ne le dessine pas : on teste la surface.
     if (e.surface !== 'terminal' && 'Svg' in table) {
       const { Box, Svg } = table
+      const source = style === 'anneaux'
+        ? cardAnneaux(session, week, stale, theme, await $.clock.now())
+        : card(session, week, stale, theme)
       return (
         <Box flexDirection="column" gap="xs">
           {below}
-          <Svg source={(style === 'anneaux' ? cardAnneaux : card)(session, week, stale, theme)} alt={alt} />
+          <Svg source={source} alt={alt} />
         </Box>
       )
     }
