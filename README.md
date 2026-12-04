@@ -101,7 +101,7 @@ La carte prend la largeur du panneau : sur une ligne quand il est large, en fich
 
 ### Bulles de messages
 
-La conversation avec `bulles-messages`, en clair et en sombre (illustration rendue avec les couleurs, le dessin des bulles et l'ombre du mod ; la trame de points est approchée) :
+La conversation avec `bulles-messages`, en clair et en sombre (illustration rendue avec les couleurs, le dessin, le contour et l'ombre des bulles du mod ; la trame de points est approchée) :
 
 <img src="docs/captures/bulles-clair.png" alt="Conversation en bulles de BD sur une trame de points, thème clair" width="900">
 
@@ -304,6 +304,7 @@ Dans l'onglet Code de l'application desktop (et sur mobile), la conversation pre
 
 - **vos messages** : une bulle aux coins arrondis, avec une queue en bas à gauche, comme si quelqu'un parlait. En clair, fond pêche `#fae6db` et texte brun `#5e4b41` ; en sombre, fond terre cuite `#3f2c23` et texte crème `#f5e1d6`.
 - **les réponses de Claude** : la même bulle en miroir, queue en bas à droite. En clair, fond crème `#efebe3` et texte `#3d3a33` ; en sombre, fond `#33302b` et texte `#ece8df`. Une réponse coupée par des appels d'outils forme plusieurs bulles, une par passage de texte.
+- **un contour encre** de 2 points autour de chaque bulle, queue comprise, de la couleur du texte de la bulle : brun en clair, crème en sombre.
 - **une ombre douce** sous chaque bulle, qui suit son contour, queue comprise.
 - **une trame de points** d'imprimerie en fond de fenêtre, qui suit le mode clair ou sombre. Le voile que l'application pose sur ses panneaux est allégé (sans flou, 35 %), pour que la trame se voie aussi dans le bas de l'écran, autour des bandes au-dessus de la zone de saisie.
 
@@ -321,7 +322,7 @@ Dans `hooks/register.tsx` des mods à carte (bandes et panneau) :
 - `forecast` (context-weather), `level` (usage-limits) et `levelOf` (usage-forecast) : seuils, libellés et couleurs de chaque niveau, en sombre et en clair.
 - `SURFACE` : les couleurs fixes de la carte (fond, textes, jauges), en sombre et en clair.
 - `hooks/anneaux.ts` : les couleurs (`HUE`, `SURFACE`) et les éléments du style `anneaux`. Ce fichier est identique dans les trois mods : le modifier partout à la fois.
-- `bulles-messages/hooks/register.tsx` : `COLORS`, les couleurs des bulles en clair et en sombre (`bg-` et `text-user-message`, `bg-` et `text-assistant-message`) ; `CORPS`, `QUEUE` et `QUEUE_CLAUDE`, le dessin des bulles (80 × 80 points) et `DECOUPE`, leur découpe en neuf ; `bulleAQueue`, leurs marges ; `OMBRE` ; `TRAME_SVG`, la scène de points, et `VOILE`, le voile des panneaux par-dessus. Après une modification, relancer `scripts/capture-bulles.py`.
+- `bulles-messages/hooks/register.tsx` : `COLORS`, les couleurs des bulles en clair et en sombre (`bg-` et `text-user-message`, `bg-` et `text-assistant-message`) ; `CONTOUR` et `CONTOUR_CLAUDE`, le dessin des bulles (80 × 80 points), et `DECOUPE`, leur découpe en neuf ; `ENCRE`, l'épaisseur du contour ; `bulleAQueue`, leurs marges ; `OMBRE` ; `TRAME_SVG`, la scène de points, et `VOILE`, le voile des panneaux par-dessus. Après une modification, relancer `scripts/capture-bulles.py`.
 
 ## Créer vos propres mods
 

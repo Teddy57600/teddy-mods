@@ -2,7 +2,7 @@ import type { Register, ThemeSetArgs, ThemeStyle } from 'claude-code'
 
 // Conversation façon bande dessinée : tes messages dans une bulle pêche à
 // queue en bas à gauche, les réponses de Claude dans une bulle crème à queue
-// en bas à droite, une ombre douce sous chaque bulle et une trame de points
+// en bas à droite, un contour encre et une ombre douce sous chaque bulle et une trame de points
 // d'imprimerie en fond.
 // Les couleurs passent par les quatre noms de message de l'app : une valeur
 // par mode, et le reste de l'interface garde les couleurs de l'app.
@@ -32,19 +32,28 @@ const couleurs = (qui: Qui) =>
 const bulle = (qui: Qui): Regle => ({ ...couleurs(qui), radius: 20, paddingX: 18, paddingY: 12 })
 
 // Dessin découpé en neuf (80 × 80 points) : les coins sont dessinés une fois,
-// les bords et le milieu s'étirent. Le corps est un rectangle arrondi de
-// 80 × 64, la queue dépasse de 16 points sous un coin du bas, dans la
-// tranche du bas (36 = arrondi 20 + queue 16).
-export const CORPS = 'M20 0H60A20 20 0 0 1 80 20V44A20 20 0 0 1 60 64H20A20 20 0 0 1 0 44V20A20 20 0 0 1 20 0Z'
-export const QUEUE = 'M6 56C8 66 6 72 1 79C11 78 19 72 24 62Z'
-// La même queue en miroir, sous le coin bas droit, pour Claude.
-export const QUEUE_CLAUDE = 'M74 56C72 66 74 72 79 79C69 78 61 72 56 62Z'
+// les bords et le milieu s'étirent. Un seul contour par bulle : corps
+// arrondi (rayon 19) et queue qui dépasse de 16 points sous un coin du bas,
+// dans la tranche du bas (36 = arrondi 20 + queue 16). Le contour est en
+// retrait d'un point du bord, pour que le trait d'encre ne soit pas rogné,
+// et la queue reste dans le coin (x ≤ 24), qui ne s'étire pas.
+export const CONTOUR =
+  'M20 1H60A19 19 0 0 1 79 20V44A19 19 0 0 1 60 63H23' +
+  'C19 70 12 76 1.5 78.5C6 72 7 66 6.6 57.4A19 19 0 0 1 1 44V20A19 19 0 0 1 20 1Z'
+// Le même en miroir, queue sous le coin bas droit, pour Claude.
+export const CONTOUR_CLAUDE =
+  'M60 1H20A19 19 0 0 0 1 20V44A19 19 0 0 0 20 63H57' +
+  'C61 70 68 76 78.5 78.5C74 72 73 66 73.4 57.4A19 19 0 0 0 79 44V20A19 19 0 0 0 60 1Z'
 export const DECOUPE = [24, 24, 36, 24] as const
+
+// Contour encre, façon BD : trait de 2 points (il ne grossit pas quand la
+// bulle s'étire), couleur du texte de la bulle, qui suit le mode.
+export const ENCRE = 2
 
 // Ombre douce : elle suit le contour du dessin, queue comprise.
 export const OMBRE = { y: 2, blur: 6, color: '#0004' } as const
 
-const bulleAQueue = (qui: Qui, queue: string): Regle => ({
+const bulleAQueue = (qui: Qui, contour: string): Regle => ({
   ...couleurs(qui),
   paddingX: 18,
   paddingTop: 12,
@@ -54,10 +63,10 @@ const bulleAQueue = (qui: Qui, queue: string): Regle => ({
     vector: {
       viewBox: 80,
       slice: DECOUPE,
-      color: `bg-${qui}-message`,
-      // Deux chemins séparés : dans un seul, la règle pair-impair trouerait
-      // la partie où la queue recouvre le corps.
-      paths: [CORPS, queue],
+      paths: [
+        { d: contour, color: `bg-${qui}-message` },
+        { d: contour, strokeWidth: ENCRE, color: `text-${qui}-message` },
+      ],
     },
   },
 })
@@ -96,8 +105,8 @@ export const TRAME: ThemeSetArgs['backdrop'] = {
 }
 
 const BD: ThemeStyle = {
-  UserMessage: bulleAQueue('user', QUEUE),
-  AssistantMessage: bulleAQueue('assistant', QUEUE_CLAUDE),
+  UserMessage: bulleAQueue('user', CONTOUR),
+  AssistantMessage: bulleAQueue('assistant', CONTOUR_CLAUDE),
 }
 const SIMPLE: ThemeStyle = { UserMessage: bulle('user'), AssistantMessage: bulle('assistant') }
 

@@ -34,7 +34,10 @@ test('au démarrage, le look BD complet est posé en une fois', async ($, on) =>
   // Les deux bulles à queue, avec leur ombre.
   expect(look).toContain('"UserMessage"')
   expect(look).toContain('"AssistantMessage"')
-  expect(look).toContain('M74 56C72 66 74 72 79 79')
+  expect(look).toContain('C61 70 68 76 78.5 78.5')
+  // Le contour encre, un par bulle, couleur du texte.
+  expect(look.split('"strokeWidth":2').length - 1).toBe(2)
+  expect(look).toContain('"color":"text-assistant-message"}')
   expect(look.split('"shadow"').length - 1).toBe(2)
   // La trame de points en scène, avec un voile allégé.
   expect(look).toContain('"scene":"trame"')

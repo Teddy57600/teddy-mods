@@ -1,6 +1,6 @@
 """Rend les captures du mod bulles-messages pour le README.
 
-Lit les couleurs, le dessin des bulles, l'ombre et les marges dans
+Lit les couleurs, le dessin et le contour encre des bulles, l'ombre et les marges dans
 bulles-messages/hooks/register.tsx, dessine une conversation d'exemple en clair
 et en sombre (avec la trame de points en fond), puis la fait capturer
 par Edge headless (2x, fond transparent autour de la carte).
@@ -51,19 +51,24 @@ def lire_look() -> dict:
     look["paddingTop"] = int(re.search(r"paddingTop: (\d+)", ts).group(1))
     look["paddingBottom"] = sum(map(int, re.search(r"paddingBottom: ([\d +]+)", ts).group(1).split("+")))
     look["viewBox"] = int(re.search(r"viewBox: (\d+)", ts).group(1))
-    chemin = lambda nom: re.search(nom + r" = '([^']+)'", ts).group(1)
-    look["chemins"] = {"user": [chemin("CORPS"), chemin("QUEUE")],
-                       "assistant": [chemin("CORPS"), chemin("QUEUE_CLAUDE")]}
+    # Un contour par bulle, écrit en deux morceaux de chaîne collés par « + ».
+    contour = lambda nom: "".join(re.findall(r"'([^']+)'", re.search(
+        nom + r" =\s*((?:'[^']+'\s*\+?\s*)+)", ts).group(1)))
+    look["contours"] = {"user": contour("CONTOUR"), "assistant": contour("CONTOUR_CLAUDE")}
+    look["encre"] = int(re.search(r"ENCRE = (\d+)", ts).group(1))
     look["decoupe"] = [int(n) for n in re.search(r"DECOUPE = \[([\d, ]+)\]", ts).group(1).split(",")]
     ombre = re.search(r"OMBRE = \{ y: (\d+), blur: (\d+), color: '(#[0-9a-f]+)' \}", ts)
     look["ombre"] = f"drop-shadow(0 {ombre.group(1)}px {int(ombre.group(2)) // 2}px {ombre.group(3)})"
     return look
 
 
-def dessin(look: dict, qui: str, couleur: str) -> str:
-    """Le dessin d'une bulle en SVG, en URL de données pour border-image."""
+def dessin(look: dict, qui: str, couleur: str, encre: str) -> str:
+    """Le dessin d'une bulle en SVG (fond + contour encre), pour border-image."""
     v = look["viewBox"]
-    chemins = "".join(f'<path d="{d}" fill="{couleur}"/>' for d in look["chemins"][qui])
+    d = look["contours"][qui]
+    chemins = (f'<path d="{d}" fill="{couleur}"/>'
+               f'<path d="{d}" fill="none" stroke="{encre}" stroke-width="{look["encre"]}" '
+               f'vector-effect="non-scaling-stroke" stroke-linejoin="round"/>')
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" width="{v}" height="{v}" viewBox="0 0 {v} {v}">{chemins}</svg>'
     return "data:image/svg+xml," + urllib.parse.quote(svg)
 
@@ -77,7 +82,7 @@ def page(mode: str, look: dict) -> str:
                      for qui, mot in MESSAGES)
     regles = "".join(f"""
 .{qui} .bulle {{ color: {c[f'text-{qui}-message']}; }}
-.{qui} .bulle::before {{ border-image: url("{dessin(look, qui, c[f'bg-{qui}-message'])}") {tranches} fill stretch; }}"""
+.{qui} .bulle::before {{ border-image: url("{dessin(look, qui, c[f'bg-{qui}-message'], c[f'text-{qui}-message'])}") {tranches} fill stretch; }}"""
                      for qui in ("user", "assistant"))
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 html, body {{ margin: 0; background: transparent; }}
