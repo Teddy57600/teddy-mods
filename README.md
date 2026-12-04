@@ -99,6 +99,14 @@ La carte prend la largeur du panneau : sur une ligne quand il est large, en fich
   </tr>
 </table>
 
+### Bulles de messages
+
+Vos messages avec `bulles-messages`, en clair et en sombre (illustration rendue avec les couleurs, l'arrondi et les marges du mod) :
+
+<img src="docs/captures/bulles-clair.png" alt="Messages de l'utilisateur dans des bulles pêche, thème clair" width="900">
+
+<img src="docs/captures/bulles-sombre.png" alt="Messages de l'utilisateur dans des bulles terre cuite, thème sombre" width="900">
+
 ### Dans le terminal
 
 Les mêmes informations, en texte :
@@ -296,6 +304,8 @@ Dans l'onglet Code de l'application desktop (et sur mobile), vos messages s'affi
 
 - **en clair** : fond pêche `#fae6db`, texte brun `#5e4b41` ;
 - **en sombre** : fond terre cuite `#3f2c23`, texte crème `#f5e1d6`.
+
+Voir les [captures dans l'Aperçu](#bulles-de-messages). Après une modification du mod, `python scripts/capture-bulles.py` les régénère à partir de `register.ts` (Windows, avec Edge).
 
 Le reste de l'interface et les réponses de Claude gardent le look de l'application. Le texte reste du vrai texte : sélection, copie et recherche fonctionnent comme d'habitude. Le terminal et VS Code ne dessinent pas de thème : le mod n'y change rien.
 
