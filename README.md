@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Des cartes vivantes pour Claude Code</b> : la météo du contexte, les limites d'usage,<br>
-  la prévision de la semaine et une alerte quand Claude a fini.
+  la prévision de la semaine, une alerte quand Claude a fini et des bulles pour tes messages.
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/TypeScript-JSX-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript et JSX">
   <img src="https://img.shields.io/badge/desktop%20%C2%B7%20terminal%20%C2%B7%20VS%20Code-surfaces-16C8DA?style=for-the-badge" alt="Desktop, terminal et VS Code">
   <img src="https://img.shields.io/badge/th%C3%A8mes-clair%20%C2%B7%20sombre-22C08A?style=for-the-badge" alt="Thèmes clair et sombre">
-  <img src="https://img.shields.io/badge/mods-4-F29B38?style=for-the-badge" alt="4 mods">
+  <img src="https://img.shields.io/badge/mods-5-F29B38?style=for-the-badge" alt="5 mods">
 </p>
 
 <p align="center">
@@ -45,6 +45,7 @@
 - [Style](#style)
 - [Prévision hebdo (usage-forecast)](#prévision-hebdo-usage-forecast)
 - [Réglages de turn-alert](#réglages-de-turn-alert)
+- [Bulles de messages (bulles-messages)](#bulles-de-messages-bulles-messages)
 - [Personnalisation](#personnalisation)
 - [Créer vos propres mods](#créer-vos-propres-mods)
 - [Remarques](#remarques)
@@ -57,6 +58,7 @@
 | **usage-limits** | bande au-dessus du prompt | les limites d'usage sur 5 heures et sur 7 jours, avec leur heure de remise à zéro |
 | **usage-forecast** | panneau à droite de la conversation | la prévision de la limite des 7 jours : rythme, pourcentage prévu au reset, marge |
 | **turn-alert** | toast, son et notification | une alerte quand un tour long de Claude se termine |
+| **bulles-messages** | vos messages dans la conversation | vos messages dans une bulle pêche aux coins arrondis (application desktop) |
 
 Sur l'application desktop, chaque bande et le panneau sont des cartes graphiques, en style `classique` ou `anneaux`, en thème clair ou sombre. Dans le terminal, ce sont des lignes de texte. Les mods ne dépendent pas du compte : ils affichent les limites du compte connecté.
 
@@ -130,11 +132,15 @@ claude plugin install usage-forecast --marketplace Teddy57600/teddy-mods
 claude plugin install turn-alert --marketplace Teddy57600/teddy-mods
 ```
 
+```bash
+claude plugin install bulles-messages --marketplace Teddy57600/teddy-mods
+```
+
 Dans une session Claude Code du terminal, `/plugin install context-weather --marketplace Teddy57600/teddy-mods` fait la même chose : répondez `y` pour ajouter le marketplace, puis choisissez la portée.
 
 Dans l'application desktop : cliquez sur **+** à côté de la zone de prompt, puis **Plugins**, **Add marketplace** avec `Teddy57600/teddy-mods`, puis **Add plugin**.
 
-Pour une mise à jour : augmentez `version` dans le `plugin.json` du mod concerné, poussez la modification sur GitHub, puis lancez `claude plugin update context-weather@teddy-mods` (ou `usage-limits@teddy-mods`, `usage-forecast@teddy-mods`, `turn-alert@teddy-mods`).
+Pour une mise à jour : augmentez `version` dans le `plugin.json` du mod concerné, poussez la modification sur GitHub, puis lancez `claude plugin update context-weather@teddy-mods` (ou `usage-limits@teddy-mods`, `usage-forecast@teddy-mods`, `turn-alert@teddy-mods`, `bulles-messages@teddy-mods`).
 
 Pour désinstaller : `claude plugin uninstall context-weather@teddy-mods`.
 
@@ -147,7 +153,7 @@ Clonez le dépôt, par exemple dans `C:\Users\<login>\.claude\teddy-mods`, puis 
 ```json
 {
   "env": {
-    "CLAUDE_CODE_PLUGIN_DIRS": "C:\\Users\\<login>\\.claude\\teddy-mods\\context-weather;C:\\Users\\<login>\\.claude\\teddy-mods\\usage-limits;C:\\Users\\<login>\\.claude\\teddy-mods\\usage-forecast;C:\\Users\\<login>\\.claude\\teddy-mods\\turn-alert"
+    "CLAUDE_CODE_PLUGIN_DIRS": "C:\\Users\\<login>\\.claude\\teddy-mods\\context-weather;C:\\Users\\<login>\\.claude\\teddy-mods\\usage-limits;C:\\Users\\<login>\\.claude\\teddy-mods\\usage-forecast;C:\\Users\\<login>\\.claude\\teddy-mods\\turn-alert;C:\\Users\\<login>\\.claude\\teddy-mods\\bulles-messages"
   }
 }
 ```
@@ -179,7 +185,7 @@ Les plugins sont installés **machine par machine**. Une session SSH de l'applic
    ```
 
    ```bash
-   for m in context-weather usage-limits usage-forecast turn-alert; do "$CLI" plugin install "$m@teddy-mods"; done
+   for m in context-weather usage-limits usage-forecast turn-alert bulles-messages; do "$CLI" plugin install "$m@teddy-mods"; done
    ```
 
    ```bash
@@ -284,6 +290,17 @@ Par défaut, l'alerte part pour les tours de 60 secondes et plus, ni pour les so
 
 Les réglages sont conservés d'une session à l'autre. Le toast s'affiche toujours. Sous Windows, le carillon est joué par PowerShell ; ailleurs, par le lecteur audio de Claude Code (`afplay` sur macOS, aucun sous Linux).
 
+## Bulles de messages (bulles-messages)
+
+Dans l'onglet Code de l'application desktop (et sur mobile), vos messages s'affichent dans une bulle aux coins arrondis :
+
+- **en clair** : fond pêche `#fae6db`, texte brun `#5e4b41` ;
+- **en sombre** : fond terre cuite `#3f2c23`, texte crème `#f5e1d6`.
+
+Le reste de l'interface et les réponses de Claude gardent le look de l'application. Le texte reste du vrai texte : sélection, copie et recherche fonctionnent comme d'habitude. Le terminal et VS Code ne dessinent pas de thème : le mod n'y change rien.
+
+Le mod pose un thème d'application. Un seul thème s'applique à la fois : si un autre mod en pose un, le dernier chargé l'emporte. Une version de Claude Code qui ne connaît pas encore les styles de message (avant 2.1.334) garde au moins les couleurs de la bulle.
+
 ## Personnalisation
 
 Dans `hooks/register.tsx` des mods à carte (bandes et panneau) :
@@ -292,6 +309,7 @@ Dans `hooks/register.tsx` des mods à carte (bandes et panneau) :
 - `forecast` (context-weather), `level` (usage-limits) et `levelOf` (usage-forecast) : seuils, libellés et couleurs de chaque niveau, en sombre et en clair.
 - `SURFACE` : les couleurs fixes de la carte (fond, textes, jauges), en sombre et en clair.
 - `hooks/anneaux.ts` : les couleurs (`HUE`, `SURFACE`) et les éléments du style `anneaux`. Ce fichier est identique dans les trois mods : le modifier partout à la fois.
+- `bulles-messages/hooks/register.ts` : `LOOK`, les couleurs de la bulle en clair et en sombre (`bg-user-message`, `text-user-message`), son arrondi (`radius`) et ses marges (`paddingX`, `paddingY`).
 
 ## Créer vos propres mods
 

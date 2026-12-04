@@ -1,7 +1,7 @@
 {
   "name": "teddy-mods",
   "owner": { "name": "TeddyIA" },
-  "metadata": { "description": "Météo du contexte, limites d'usage, prévision hebdo et alerte de fin de tour pour Claude Code" },
+  "metadata": { "description": "Météo du contexte, limites d'usage, prévision hebdo, alerte de fin de tour et bulles de messages pour Claude Code" },
   "plugins": [
     {
       "name": "context-weather",
@@ -22,6 +22,11 @@
       "name": "turn-alert",
       "source": "./turn-alert",
       "description": "Toast, son et notification quand un tour long de Claude se termine"
+    },
+    {
+      "name": "bulles-messages",
+      "source": "./bulles-messages",
+      "description": "Affiche tes messages dans une bulle pêche aux coins arrondis (onglet Code de l'app desktop)"
     }
   ]
 }
