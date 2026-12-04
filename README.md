@@ -58,7 +58,7 @@
 | **usage-limits** | bande au-dessus du prompt | les limites d'usage sur 5 heures et sur 7 jours, avec leur heure de remise à zéro |
 | **usage-forecast** | panneau à droite de la conversation | la prévision de la limite des 7 jours : rythme, pourcentage prévu au reset, marge |
 | **turn-alert** | toast, son et notification | une alerte quand un tour long de Claude se termine |
-| **bulles-messages** | vos messages dans la conversation | vos messages dans une bulle pêche à queue de BD (application desktop) |
+| **bulles-messages** | vos messages dans la conversation | la conversation façon BD : bulles à queue pour vos messages et ceux de Claude, trame de points en fond (application desktop) |
 
 Sur l'application desktop, chaque bande et le panneau sont des cartes graphiques, en style `classique` ou `anneaux`, en thème clair ou sombre. Dans le terminal, ce sont des lignes de texte. Les mods ne dépendent pas du compte : ils affichent les limites du compte connecté.
 
@@ -101,11 +101,11 @@ La carte prend la largeur du panneau : sur une ligne quand il est large, en fich
 
 ### Bulles de messages
 
-Vos messages avec `bulles-messages`, en clair et en sombre (illustration rendue avec les couleurs et le dessin de la bulle du mod) :
+La conversation avec `bulles-messages`, en clair et en sombre (illustration rendue avec les couleurs, le dessin des bulles et l'ombre du mod ; la trame de points est approchée) :
 
-<img src="docs/captures/bulles-clair.png" alt="Messages de l'utilisateur dans des bulles pêche, thème clair" width="900">
+<img src="docs/captures/bulles-clair.png" alt="Conversation en bulles de BD sur une trame de points, thème clair" width="900">
 
-<img src="docs/captures/bulles-sombre.png" alt="Messages de l'utilisateur dans des bulles terre cuite, thème sombre" width="900">
+<img src="docs/captures/bulles-sombre.png" alt="Conversation en bulles de BD sur une trame de points, thème sombre" width="900">
 
 ### Dans le terminal
 
@@ -300,16 +300,18 @@ Les réglages sont conservés d'une session à l'autre. Le toast s'affiche toujo
 
 ## Bulles de messages (bulles-messages)
 
-Dans l'onglet Code de l'application desktop (et sur mobile), vos messages s'affichent dans une bulle aux coins arrondis, avec une queue de bande dessinée en bas à gauche, comme si quelqu'un parlait :
+Dans l'onglet Code de l'application desktop (et sur mobile), la conversation prend un air de bande dessinée :
 
-- **en clair** : fond pêche `#fae6db`, texte brun `#5e4b41` ;
-- **en sombre** : fond terre cuite `#3f2c23`, texte crème `#f5e1d6`.
+- **vos messages** : une bulle aux coins arrondis, avec une queue en bas à gauche, comme si quelqu'un parlait. En clair, fond pêche `#fae6db` et texte brun `#5e4b41` ; en sombre, fond terre cuite `#3f2c23` et texte crème `#f5e1d6`.
+- **les réponses de Claude** : la même bulle en miroir, queue en bas à droite. En clair, fond crème `#efebe3` et texte `#3d3a33` ; en sombre, fond `#33302b` et texte `#ece8df`. Une réponse coupée par des appels d'outils forme plusieurs bulles, une par passage de texte.
+- **une ombre douce** sous chaque bulle, qui suit son contour, queue comprise.
+- **une trame de points** d'imprimerie en fond de fenêtre, aux couleurs de l'application, qui suit le mode clair ou sombre.
 
 Voir les [captures dans l'Aperçu](#bulles-de-messages). Après une modification du mod, `python scripts/capture-bulles.py` les régénère à partir de `register.ts` (Windows, avec Edge).
 
-Le reste de l'interface et les réponses de Claude gardent le look de l'application. Le texte reste du vrai texte : sélection, copie et recherche fonctionnent comme d'habitude. Le terminal et VS Code ne dessinent pas de thème : le mod n'y change rien.
+Le texte reste du vrai texte : sélection, copie et recherche fonctionnent comme d'habitude. Les blocs de code, les demandes d'autorisation et la zone de saisie gardent le look de l'application. Le terminal et VS Code ne dessinent pas de thème : le mod n'y change rien.
 
-Le mod pose un thème d'application. Un seul thème s'applique à la fois : si un autre mod en pose un, le dernier chargé l'emporte. Une version de Claude Code qui ne connaît pas encore les styles de message (avant 2.1.334) garde ce qu'elle sait dessiner : la bulle arrondie sans queue si le dessin est refusé, sinon au moins les couleurs.
+Le mod pose un thème d'application. Un seul thème s'applique à la fois : si un autre mod en pose un, le dernier chargé l'emporte. Une version de Claude Code qui ne connaît pas encore une partie du thème garde ce qu'elle sait dessiner : les bulles sans la trame, puis des bulles arrondies sans queue, sinon au moins les couleurs. Les styles de message demandent Claude Code 2.1.334 ou plus récent.
 
 ## Personnalisation
 
@@ -319,7 +321,7 @@ Dans `hooks/register.tsx` des mods à carte (bandes et panneau) :
 - `forecast` (context-weather), `level` (usage-limits) et `levelOf` (usage-forecast) : seuils, libellés et couleurs de chaque niveau, en sombre et en clair.
 - `SURFACE` : les couleurs fixes de la carte (fond, textes, jauges), en sombre et en clair.
 - `hooks/anneaux.ts` : les couleurs (`HUE`, `SURFACE`) et les éléments du style `anneaux`. Ce fichier est identique dans les trois mods : le modifier partout à la fois.
-- `bulles-messages/hooks/register.ts` : `COLORS`, les couleurs de la bulle en clair et en sombre (`bg-user-message`, `text-user-message`) ; `CORPS` et `QUEUE`, le dessin de la bulle (80 × 80 points) et `DECOUPE`, sa découpe en neuf ; `AVEC_QUEUE`, ses marges. Après une modification, relancer `scripts/capture-bulles.py`.
+- `bulles-messages/hooks/register.ts` : `COLORS`, les couleurs des bulles en clair et en sombre (`bg-` et `text-user-message`, `bg-` et `text-assistant-message`) ; `CORPS`, `QUEUE` et `QUEUE_CLAUDE`, le dessin des bulles (80 × 80 points) et `DECOUPE`, leur découpe en neuf ; `bulleAQueue`, leurs marges ; `OMBRE` ; `TRAME`, le fond de points. Après une modification, relancer `scripts/capture-bulles.py`.
 
 ## Créer vos propres mods
 

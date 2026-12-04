@@ -26,7 +26,7 @@
     {
       "name": "bulles-messages",
       "source": "./bulles-messages",
-      "description": "Affiche tes messages dans une bulle pêche aux coins arrondis (onglet Code de l'app desktop)"
+      "description": "Conversation façon BD : bulles à queue pour tes messages et ceux de Claude, trame de points (onglet Code de l'app desktop)"
     }
   ]
 }
