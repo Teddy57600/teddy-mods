@@ -115,8 +115,10 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     for (const look of LOOKS) {
       try {
-        const set = await $.theme.set(look)
-        if (!set.isDrawn) $.ui.log(`bulles-messages : ${set.reason}`)
+        // Pas de message si `isDrawn` est faux : au démarrage, la fenêtre de
+        // l'app n'est souvent pas encore reliée ; le thème est gardé et se
+        // dessine dès qu'elle l'est.
+        await $.theme.set(look)
         break
       } catch (error) {
         $.ui.log(`bulles-messages : ${String(error)}`)

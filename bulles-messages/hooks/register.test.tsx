@@ -106,3 +106,17 @@ test("la scène d'un autre mod est laissée au moteur", async ($, on) => {
   expect(await ui.find({ type: 'Svg' })).toBeUndefined()
   await ui.unmount()
 })
+
+test('pas de message quand aucune fenêtre ne dessine encore le thème', async ($, on) => {
+  const logs: string[] = []
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('ui.log', (_, e) => {
+    logs.push(JSON.stringify(e))
+    return { value: undefined }
+  })
+  on('theme.set', () => ({ value: { isDrawn: false, reason: 'no attached desktop or mobile client draws themes yet' } }))
+
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+
+  expect(logs).toEqual([])
+})
