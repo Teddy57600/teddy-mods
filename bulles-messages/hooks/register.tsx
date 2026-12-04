@@ -62,9 +62,27 @@ const bulleAQueue = (qui: Qui, queue: string): Regle => ({
   },
 })
 
-// Trame de points d'imprimerie, discrète : un carreau de 10 points répété,
-// fond de la page puis un point couleur de bordure légère. Deux couleurs de
-// l'app, qui suivent le mode clair ou sombre.
+// Trame de points d'imprimerie : un point de 2,6 points tous les 10 points,
+// 13 % de noir en clair et 9 % de blanc en sombre, sur le fond de page de
+// l'app (gray-20 / gray-900).
+//
+// Dessinée en scène (Backdrop) plutôt qu'en fond fixe : seule une scène
+// règle le voile que l'app pose sur ses panneaux. Allégé (sans flou, 35 %),
+// il laisse voir la trame sous la zone des bandes, au-dessus de la saisie.
+export const SCENE = 'trame'
+export const VOILE = { blur: 0, opacity: 0.35 } as const
+export const TRAME_SVG = [
+  '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">',
+  '<style>.f{fill:#fcfcfb}.p{fill:rgba(0,0,0,0.13)}',
+  '@media (prefers-color-scheme: dark){.f{fill:#0b0b0b}.p{fill:rgba(255,255,255,0.09)}}</style>',
+  '<defs><pattern id="bm-trame" width="10" height="10" patternUnits="userSpaceOnUse">',
+  '<circle class="p" cx="5" cy="5" r="1.3"/></pattern></defs>',
+  '<rect class="f" width="100%" height="100%"/>',
+  '<rect width="100%" height="100%" fill="url(#bm-trame)"/>',
+  '</svg>',
+].join('')
+
+// Repli : la même trame en fond fixe, si la scène est refusée (voile imposé).
 export const TRAME: ThemeSetArgs['backdrop'] = {
   vector: {
     viewBox: 10,
@@ -86,6 +104,7 @@ const SIMPLE: ThemeStyle = { UserMessage: bulle('user'), AssistantMessage: bulle
 // Du plus complet au plus simple : un build qui refuse une partie du look
 // garde ce qu'il sait dessiner.
 export const LOOKS: readonly ThemeSetArgs[] = [
+  { colors: COLORS, backdrop: { scene: SCENE, glass: VOILE }, style: BD },
   { colors: COLORS, backdrop: TRAME, style: BD },
   { colors: COLORS, style: BD },
   { colors: COLORS, style: SIMPLE },
@@ -104,5 +123,13 @@ export const register: Register = on => {
       }
     }
     return next(e)
+  })
+
+  // Dessine la scène de trame, et seulement la nôtre.
+  on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
+    if (e.props.plugin !== 'bulles-messages' || e.props.scene !== SCENE) return next(e)
+    if (e.surface !== 'desktop' && e.surface !== 'mobile') return next(e)
+    const { Svg } = $.ui.resolve(e)
+    return <Svg source={TRAME_SVG} alt="Trame de points discrète" />
   })
 }

@@ -1,7 +1,7 @@
 """Rend les captures du mod bulles-messages pour le README.
 
 Lit les couleurs, le dessin des bulles, l'ombre et les marges dans
-bulles-messages/hooks/register.ts, dessine une conversation d'exemple en clair
+bulles-messages/hooks/register.tsx, dessine une conversation d'exemple en clair
 et en sombre (avec la trame de points en fond), puis la fait capturer
 par Edge headless (2x, fond transparent autour de la carte).
 
@@ -17,17 +17,17 @@ import time
 import urllib.parse
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
-SOURCE = RACINE / "bulles-messages" / "hooks" / "register.ts"
+SOURCE = RACINE / "bulles-messages" / "hooks" / "register.tsx"
 SORTIE = RACINE / "docs" / "captures"
 EDGE = pathlib.Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 
 LARGEUR, HAUTEUR = 900, 360
 
 # Fond et texte de la conversation, proches de ceux de l'application, et
-# couleur approchée de `border` pour la trame de points.
+# couleur pour la trame de points.
 APP = {
-    "clair": {"page": "#faf9f5", "texte": "#29261b", "bord": "#e8e5da", "point": "rgba(0,0,0,0.08)"},
-    "sombre": {"page": "#262624", "texte": "#ecebe4", "bord": "#3a3936", "point": "rgba(255,255,255,0.05)"},
+    "clair": {"page": "#faf9f5", "texte": "#29261b", "bord": "#e8e5da", "point": "rgba(0,0,0,0.13)"},
+    "sombre": {"page": "#262624", "texte": "#ecebe4", "bord": "#3a3936", "point": "rgba(255,255,255,0.09)"},
 }
 
 MESSAGES = [
@@ -85,7 +85,7 @@ body {{ width: {LARGEUR}px; height: {HAUTEUR}px; display: flex;
   align-items: center; justify-content: center; }}
 .carte {{ width: {LARGEUR - 40}px; box-sizing: border-box; padding: 30px 36px;
   background-color: {app['page']}; color: {app['texte']}; border: 1px solid {app['bord']};
-  background-image: radial-gradient(circle at 5px 5px, {app['point']} 1.2px, transparent 1.4px);
+  background-image: radial-gradient(circle at 5px 5px, {app['point']} 1.3px, transparent 1.5px);
   background-size: 10px 10px;
   border-radius: 18px; font: 16px/25px "Segoe UI", system-ui, sans-serif;
   display: flex; flex-direction: column; gap: 16px; }}
