@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Des cartes vivantes pour Claude Code</b> : la météo du contexte, les limites d'usage,<br>
-  la prévision de la semaine, une alerte quand Claude a fini et des bulles pour tes messages.
+  la prévision de la semaine, une alerte quand Claude a fini et une conversation façon bande dessinée.
 </p>
 
 <p align="center">
@@ -58,7 +58,7 @@
 | **usage-limits** | bande au-dessus du prompt | les limites d'usage sur 5 heures et sur 7 jours, avec leur heure de remise à zéro |
 | **usage-forecast** | panneau à droite de la conversation | la prévision de la limite des 7 jours : rythme, pourcentage prévu au reset, marge |
 | **turn-alert** | toast, son et notification | une alerte quand un tour long de Claude se termine |
-| **bulles-messages** | vos messages dans la conversation | la conversation façon BD : bulles à queue pour vos messages et ceux de Claude, trame de points en fond (application desktop) |
+| **bulles-messages** | la conversation | la conversation façon BD : bulles à queue et contour encre pour vos messages et ceux de Claude, trame de points en fond (application desktop) |
 
 Sur l'application desktop, chaque bande et le panneau sont des cartes graphiques, en style `classique` ou `anneaux`, en thème clair ou sombre. Dans le terminal, ce sont des lignes de texte. Les mods ne dépendent pas du compte : ils affichent les limites du compte connecté.
 
@@ -310,7 +310,7 @@ Dans l'onglet Code de l'application desktop (et sur mobile), la conversation pre
 
 Voir les [captures dans l'Aperçu](#bulles-de-messages). Après une modification du mod, `python scripts/capture-bulles.py` les régénère à partir de `register.tsx` (Windows, avec Edge).
 
-Le texte reste du vrai texte : sélection, copie et recherche fonctionnent comme d'habitude. Les blocs de code, les demandes d'autorisation et la zone de saisie gardent le look de l'application. Le terminal et VS Code ne dessinent pas de thème : le mod n'y change rien.
+Le texte reste du vrai texte : sélection, copie et recherche fonctionnent comme d'habitude. Les images jointes à un message restent en vignettes au-dessus de la bulle : l'application ne donne aucun réglage de style pour elles. Les blocs de code, les demandes d'autorisation et la zone de saisie gardent le look de l'application. Le terminal et VS Code ne dessinent pas de thème : le mod n'y change rien.
 
 Le mod pose un thème d'application. Un seul thème s'applique à la fois : si un autre mod en pose un, le dernier chargé l'emporte. Une version de Claude Code qui ne connaît pas encore une partie du thème garde ce qu'elle sait dessiner : la trame en fond fixe (sans réglage du voile), puis les bulles sans la trame, puis des bulles arrondies sans queue, sinon au moins les couleurs. Les styles de message demandent Claude Code 2.1.334 ou plus récent.
 
